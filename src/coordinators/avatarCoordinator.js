@@ -279,7 +279,7 @@ export async function lookupAvatars(type, search) {
     const avatars = new Map();
     if (type === 'search') {
         await Promise.all(
-            avatarProviderStore.avatarRemoteDatabaseProviderList.map(async providerUrl =>{
+            avatarProviderStore.avatarRemoteDatabaseProviderList.map(async (providerUrl) => {
                 try {
                     const url = `${providerUrl}?${type}=${encodeURIComponent(search)}&n=5000`;
                     const response = await webApiService.execute({
