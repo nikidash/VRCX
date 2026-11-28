@@ -294,7 +294,7 @@ export async function lookupAvatars(type, search) {
             logWebRequest('[EXTERNAL GET]', url, `(${response.status})`, json);
             if (response.status === 200 && typeof json === 'object') {
                 json.forEach((avatar) => {
-                    if (!avatars.has(avatar.Id)) {
+                    if (!avatars.has(avatar.id)) {
                         const ref = {
                             authorId: '',
                             authorName: '',
