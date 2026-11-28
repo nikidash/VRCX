@@ -279,41 +279,43 @@ export async function lookupAvatars(type, search) {
     const avatars = new Map();
     if (type === 'search') {
         try {
-            const url = `${
-                avatarProviderStore.avatarRemoteDatabaseProvider
-            }?${type}=${encodeURIComponent(search)}&n=5000`;
-            const response = await webApiService.execute({
-                url,
-                method: 'GET',
-                headers: {
-                    Referer: 'https://vrcx.app',
-                    'VRCX-ID': vrcxUpdaterStore.vrcxId
-                }
-            });
-            const json = JSON.parse(response.data);
-            logWebRequest('[EXTERNAL GET]', url, `(${response.status})`, json);
-            if (response.status === 200 && typeof json === 'object') {
-                json.forEach((avatar) => {
-                    if (!avatars.has(avatar.id)) {
-                        const ref = {
-                            authorId: '',
-                            authorName: '',
-                            name: '',
-                            description: '',
-                            id: '',
-                            imageUrl: '',
-                            thumbnailImageUrl: '',
-                            created_at: '0001-01-01T00:00:00.0000000Z',
-                            updated_at: '0001-01-01T00:00:00.0000000Z',
-                            releaseStatus: 'public',
-                            ...avatar
-                        };
-                        avatars.set(ref.id, ref);
+            await Promise.all(
+                avatarProviderStore.avatarRemoteDatabaseProviderList.map(async providerUrl => {
+                    const url = `${providerUrl}?${type}=${encodeURIComponent(search)}&n=5000`;
+                    const response = await webApiService.execute({
+                        url,
+                        method: 'GET',
+                        headers: {
+                            Referer: 'https://vrcx.app',
+                            'VRCX-ID': vrcxUpdaterStore.vrcxId
+                        }
+                    });
+                    const json = JSON.parse(response.data);
+                    logWebRequest('[EXTERNAL GET]', url, `(${response.status})`, json);
+                    if (response.status === 200 && typeof json === 'object') {
+                        json.forEach((avatar) => {
+                            if (!avatars.has(avatar.id)) {
+                                const ref = {
+                                    authorId: '',
+                                    authorName: '',
+                                    name: '',
+                                    description: '',
+                                    id: '',
+                                    imageUrl: '',
+                                    thumbnailImageUrl: '',
+                                    created_at: '0001-01-01T00:00:00.0000000Z',
+                                    updated_at: '0001-01-01T00:00:00.0000000Z',
+                                    releaseStatus: 'public',
+                                    ...avatar
+                                };
+                                avatars.set(ref.id, ref);
+                            }
+                        });
+                    } else {
+                        throw new Error(`Error: ${response.data}`);
                     }
-                });
-            } else {
-                throw new Error(`Error: ${response.data}`);
-            }
+                })
+            )
         } catch (err) {
             const msg = `Avatar search failed for ${search} with ${avatarProviderStore.avatarRemoteDatabaseProvider}\n${err}`;
             console.error(msg);
