@@ -278,9 +278,9 @@ export async function lookupAvatars(type, search) {
 
     const avatars = new Map();
     if (type === 'search') {
-        try {
-            await Promise.all(
-                avatarProviderStore.avatarRemoteDatabaseProviderList.map(async providerUrl => {
+        await Promise.all(
+            avatarProviderStore.avatarRemoteDatabaseProviderList.map(async providerUrl =>{
+                try {
                     const url = `${providerUrl}?${type}=${encodeURIComponent(search)}&n=5000`;
                     const response = await webApiService.execute({
                         url,
@@ -314,13 +314,13 @@ export async function lookupAvatars(type, search) {
                     } else {
                         throw new Error(`Error: ${response.data}`);
                     }
-                })
-            )
-        } catch (err) {
-            const msg = `Avatar search failed for ${search} with ${avatarProviderStore.avatarRemoteDatabaseProvider}\n${err}`;
-            console.error(msg);
-            toast.error(msg);
-        }
+                } catch (err) {
+                    const msg = `Avatar search failed for ${search} with ${providerUrl}\n${err}`;
+                    console.error(msg);
+                    toast.error(msg);
+                }
+            })
+        );
     } else if (type === 'authorId') {
         const length = avatarProviderStore.avatarRemoteDatabaseProviderList.length;
         for (let i = 0; i < length; ++i) {
