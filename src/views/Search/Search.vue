@@ -177,18 +177,18 @@
                 <div class="flex flex-col min-h-0" style="flex: 9">
                     <div class="shrink-0 mb-3 flex items-center justify-end gap-2">
                         <Select
-                            v-if="avatarRemoteDatabaseProviderList.length > 0"
-                            :model-value="avatarRemoteDatabaseProvider"
-                            @update:modelValue="setAvatarProvider">
+                            v-if="avatarRemoteDatabaseProviderList.length > 0">
                             <SelectTrigger size="sm">
-                                <SelectValue :placeholder="t('view.search.avatar.search_provider')" />
+                                <!-- TODO: proper localization -->
+                                {{ avatarRemoteDatabaseProviderList.length }} providers searched
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectGroup>
                                     <SelectItem
                                         v-for="provider in avatarRemoteDatabaseProviderList.filter(Boolean)"
                                         :key="provider"
-                                        :value="provider">
+                                        :value="provider"
+                                        disabled>
                                         {{ provider }}
                                     </SelectItem>
                                 </SelectGroup>
@@ -395,7 +395,6 @@
     const { randomUserColours } = storeToRefs(useAppearanceSettingsStore());
     const { avatarRemoteDatabaseProviderList, avatarRemoteDatabaseProvider, isAvatarProviderDialogVisible } =
         storeToRefs(useAvatarProviderStore());
-    const { setAvatarProvider } = useAvatarProviderStore();
 
     const { searchText, searchUserResults } = storeToRefs(useSearchStore());
     const { clearSearch } = useSearchStore();
